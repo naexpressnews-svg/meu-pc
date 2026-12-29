@@ -14,7 +14,7 @@ input{font-size:26px;padding:8px;border-radius:10px;border:0;width:100%;text-ali
 <button class="d" style="background:#1f2937" onclick="m('ecras off','Ecrãs apagados, PC a trabalhar')">🖥️ Apagar ecrãs</button>
 <button class="a" style="background:#0e7490" onclick="m('acorda ecras','Ecrãs a ligar')">💡 Ligar ecrãs</button>
 <button class="d" style="background:#6b21a8" onclick="m('tv off','TV a desligar')">📺 Desligar TV</button>
-<button class="a" style="background:#0f766e" onclick="m('tv on','A tentar ligar a TV')">📺 Ligar TV</button>
+<button class="a" style="background:#0f766e" onclick="m('tv on','A caixa Android recebeu a ordem; a TV ainda não confirmou. Se continuar apagada, liga-a com o comando da TV.')">📺 Ligar TV</button>
 <small style="max-width:380px;color:#cbd5e1;text-align:center">Pode não responder se a TV desligar o Wi-Fi em espera.</small>
 <button class="d" style="background:#7c2d12" onclick="m('sair','Ecrãs e TV a apagar, PC a trabalhar')">🚪 Sair de casa</button>
 <p id="s"></p>
@@ -23,10 +23,11 @@ input{font-size:26px;padding:8px;border-radius:10px;border:0;width:100%;text-ali
 <div class="box"><h2>🌙 Modo noite todos os dias às</h2><small>Apaga ecrãs e baixa o som; o PC continua a trabalhar</small><input type="time" id="noite" value="23:00"><button class="p" onclick="h('noite')">Guardar modo noite</button><button class="x" onclick="m('hora-noite off','Modo noite: desligado')">Desligar modo noite</button></div>
 <div class="box"><h2>🔔 Avisos no telemóvel</h2><small>Instala a app grátis «ntfy» (Play Store) e depois toca aqui:</small><a href="https://ntfy.sh/pmvoz-017c5e6a16e0-avisos" style="color:#60a5fa;font-size:18px">Receber avisos do PC</a></div>
 <script>
-async function m(t,ok){const s=document.getElementById('s');s.textContent='A enviar…';for(const u of['https://ntfy.envs.net']){try{const r=await fetch(u+'/pmvoz-017c5e6a16e0',{method:'POST',body:t});if(r.ok){s.textContent='✅ '+ok;return}}catch(e){}}s.textContent='❌ Não chegou. Tenta outra vez'}
+async function m(t,ok){const s=document.getElementById('s');s.textContent='A enviar…';for(const u of['https://ntfy.envs.net']){try{const r=await fetch(u+'/pmvoz-017c5e6a16e0',{method:'POST',body:t});if(r.ok){s.textContent=(t=='tv on'?'ℹ️ ':'✅ ')+ok;return}}catch(e){}}s.textContent='❌ Não chegou. Tenta outra vez'}
 function h(k){const v=document.getElementById(k).value;if(!v)return;localStorage[k]=v;m('hora-'+k+' '+v,({on:'Acorda',off:'Dorme',noite:'Modo noite'})[k]+' todos os dias às '+v+(k=='off'?' (se estiver acordado)':''))}
 async function est(){const e=document.getElementById('st');try{const r=await fetch('https://ntfy.envs.net/pmvoz-017c5e6a16e0-estado/json?poll=1&since=12h',{cache:'no-store'});const l=(await r.text()).trim().split('\n').filter(Boolean).map(JSON.parse).pop();if(!l){e.textContent='⚪ Sem notícias do PC';return}const min=(Date.now()/1000-l.time)/60,hh=new Date(l.time*1000).toTimeString().slice(0,5);if(l.message=='a dormir'){e.textContent='🌙 PC suspenso às '+hh;e.style.background='#333'}else if(l.message=='acordado'&&min<6.5){e.textContent='🟢 PC acordado';e.style.background='#14532d'}else{e.textContent='⚪ Sem sinal do PC desde '+hh;e.style.background='#333'}}catch(x){e.textContent='❓ Sem internet'}}
 est();setInterval(est,60000);
 for(const k of['on','off','noite'])if(localStorage[k])document.getElementById(k).value=localStorage[k];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
+
