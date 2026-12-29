@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu PC</title><meta name="description" content="Botões do PC"><meta property="og:type" content="website"><meta property="og:title" content="Meu PC"><meta property="og:description" content="Botões do PC"><meta name="twitter:card" content="summary"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111"><link rel="icon" href="icon.svg">
+<style>*{box-sizing:border-box}body{margin:0;padding:20px;display:flex;flex-direction:column;gap:16px;align-items:center;background:#111;color:#fff;font-family:system-ui}
+button{width:100%;max-width:380px;padding:26px 0;font-size:24px;border:0;border-radius:18px;color:#fff}
+.c{background:#d97706}.a{background:#1a8f3c}.d{background:#444}.p{padding:14px 0;font-size:18px;background:#2563eb}.x{padding:10px 0;font-size:15px;background:#333}
+.box{width:100%;max-width:380px;background:#1e1e1e;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+input{font-size:26px;padding:8px;border-radius:10px;border:0;width:100%;text-align:center}h2{margin:0;font-size:18px}#s{font-size:19px;min-height:1.5em;text-align:center}</style></head>
+<body>
+<button class="c" onclick="m('cheguei a casa','PC a acordar com ecrãs ligados')">🏠 Cheguei a casa</button>
+<button class="a" onclick="m('acorda','A acordar o PC')">☀️ Acordar PC</button>
+<button class="d" onclick="m('dorme','O PC vai dormir')">🌙 Dormir PC</button>
+<p id="s"></p>
+<div class="box"><h2>⏰ Acordar todos os dias às</h2><input type="time" id="on" value="06:00"><button class="p" onclick="h('on')">Guardar hora de acordar</button><button class="x" onclick="m('hora-on off','Acordar à hora: desligado')">Desligar acordar à hora</button></div>
+<div class="box"><h2>😴 Dormir todos os dias às</h2><input type="time" id="off" value="23:30"><button class="p" onclick="h('off')">Guardar hora de dormir</button><button class="x" onclick="m('hora-off off','Dormir à hora: desligado')">Desligar dormir à hora</button></div>
+<script>
+async function m(t,ok){const s=document.getElementById('s');s.textContent='A enviar…';try{const r=await fetch('https://ntfy.sh/pmvoz-017c5e6a16e0',{method:'POST',body:t,cache:'no-store'});s.textContent=r.ok?'✅ '+ok:'❌ Erro '+r.status}catch(e){s.textContent='❌ Sem internet'}}
+function h(k){const v=document.getElementById(k).value;if(!v)return;localStorage[k]=v;m('hora-'+k+' '+v,(k=='on'?'Acorda':'Dorme')+' todos os dias às '+v+(k=='off'?' (se estiver acordado)':''))}
+for(const k of['on','off'])if(localStorage[k])document.getElementById(k).value=localStorage[k];
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
