@@ -7,16 +7,22 @@ button{width:100%;max-width:380px;padding:26px 0;font-size:24px;border:0;border-
 .box{width:100%;max-width:380px;background:#1e1e1e;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
 input{font-size:26px;padding:8px;border-radius:10px;border:0;width:100%;text-align:center}h2{margin:0;font-size:18px}#s{font-size:19px;min-height:1.5em;text-align:center}</style></head>
 <body>
+<div id="st" style="font-size:20px;padding:10px 18px;border-radius:30px;background:#333">⏳ A ver o PC…</div>
 <button class="c" onclick="m('cheguei a casa','PC a acordar com ecrãs ligados')">🏠 Cheguei a casa</button>
 <button class="a" onclick="m('acorda','A acordar o PC')">☀️ Acordar PC</button>
 <button class="d" onclick="m('dorme','O PC vai dormir')">🌙 Dormir PC</button>
 <button class="d" style="background:#1f2937" onclick="m('ecras off','Ecrãs apagados, PC a trabalhar')">🖥️ Apagar ecrãs</button>
+<button class="d" style="background:#7c2d12" onclick="m('sair','Ecrãs e TV a apagar, PC a trabalhar')">🚪 Sair de casa</button>
 <p id="s"></p>
 <div class="box"><h2>⏰ Acordar todos os dias às</h2><input type="time" id="on" value="06:00"><button class="p" onclick="h('on')">Guardar hora de acordar</button><button class="x" onclick="m('hora-on off','Acordar à hora: desligado')">Desligar acordar à hora</button></div>
 <div class="box"><h2>😴 Dormir todos os dias às</h2><input type="time" id="off" value="23:30"><button class="p" onclick="h('off')">Guardar hora de dormir</button><button class="x" onclick="m('hora-off off','Dormir à hora: desligado')">Desligar dormir à hora</button></div>
+<div class="box"><h2>🌙 Modo noite todos os dias às</h2><small>Apaga ecrãs e baixa o som; o PC continua a trabalhar</small><input type="time" id="noite" value="23:00"><button class="p" onclick="h('noite')">Guardar modo noite</button><button class="x" onclick="m('hora-noite off','Modo noite: desligado')">Desligar modo noite</button></div>
+<div class="box"><h2>🔔 Avisos no telemóvel</h2><small>Instala a app grátis «ntfy» (Play Store) e depois toca aqui:</small><a href="https://ntfy.sh/pmvoz-017c5e6a16e0-avisos" style="color:#60a5fa;font-size:18px">Receber avisos do PC</a></div>
 <script>
 async function m(t,ok){const s=document.getElementById('s');s.textContent='A enviar…';try{const r=await fetch('https://ntfy.sh/pmvoz-017c5e6a16e0',{method:'POST',body:t,cache:'no-store'});s.textContent=r.ok?'✅ '+ok:'❌ Erro '+r.status}catch(e){s.textContent='❌ Sem internet'}}
-function h(k){const v=document.getElementById(k).value;if(!v)return;localStorage[k]=v;m('hora-'+k+' '+v,(k=='on'?'Acorda':'Dorme')+' todos os dias às '+v+(k=='off'?' (se estiver acordado)':''))}
-for(const k of['on','off'])if(localStorage[k])document.getElementById(k).value=localStorage[k];
+function h(k){const v=document.getElementById(k).value;if(!v)return;localStorage[k]=v;m('hora-'+k+' '+v,({on:'Acorda',off:'Dorme',noite:'Modo noite'})[k]+' todos os dias às '+v+(k=='off'?' (se estiver acordado)':''))}
+async function est(){const e=document.getElementById('st');try{const r=await fetch('https://ntfy.sh/pmvoz-017c5e6a16e0-estado/json?poll=1&since=12h',{cache:'no-store'});const l=(await r.text()).trim().split('\n').filter(Boolean).map(JSON.parse).pop();if(!l){e.textContent='⚪ Sem notícias do PC';return}const min=(Date.now()/1000-l.time)/60,hh=new Date(l.time*1000).toTimeString().slice(0,5);if(l.message=='acordado'&&min<2.5){e.textContent='🟢 PC acordado';e.style.background='#14532d'}else{e.textContent='⚪ PC a dormir (última vez '+hh+')';e.style.background='#333'}}catch(x){e.textContent='❓ Sem internet'}}
+est();setInterval(est,20000);
+for(const k of['on','off','noite'])if(localStorage[k])document.getElementById(k).value=localStorage[k];
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
